@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>商品展示排序规则｜新旧版业务导读</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:#eef3f3;color:#182d37;font:16px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}body{margin:0}main{max-width:1050px;margin:auto;background:#fff;padding:38px clamp(16px,5vw,60px) 46px}h1{font-size:clamp(29px,5vw,46px);line-height:1.25;margin:6px 0 16px}h2{margin:42px 0 10px;font-size:26px;line-height:1.4}h3{font-size:18px;margin:20px 0 8px}p{margin:8px 0 14px}small,footer{color:#4d656d}.lead{font-size:19px}nav{display:flex;flex-wrap:wrap;gap:8px 18px;border-block:1px solid #cddbd9;padding:12px 0;margin-top:20px}a{color:#00635e}table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:15px}td,th{padding:9px 11px;border-bottom:1px solid #d3dedd;text-align:left;vertical-align:top}th{background:#e8f2f0;color:#154d49}tr:nth-child(even){background:#f7f9fa}.scroll{overflow:auto}.map{display:grid;grid-template-columns:1fr 1fr;gap:12px}.node{border:1px solid #a8c5c2;padding:13px 18px;border-radius:8px;background:#f1f7f6}.node b{display:block;color:#194b47}.wide{grid-column:1/-1;text-align:center;background:#e3eeeb}.down{text-align:center;color:#41736b;font-size:21px;line-height:1.1}.note{border-left:4px solid #bc8035;background:#fff7e8;padding:12px 16px;margin:12px 0}.formula{background:#eef2f8;padding:10px 16px}footer{margin-top:35px;border-top:1px solid #cad6d4;padding-top:15px}@media(max-width:560px){td,th{padding:7px;font-size:14px}main{padding:18px 14px}.map{gap:6px}.node{padding:8px}.scroll table{min-width:520px}}@media print{html{background:white;font-size:11pt}main{padding:0;max-width:none}nav{display:none}tr,.node,.note{break-inside:avoid}h2,h3{break-after:avoid}*{print-color-adjust:exact}}
+h2{scroll-margin-top:16px}.formula{font-variant-numeric:tabular-nums;border-radius:5px}.map .wide{text-align:left}.flow{grid-column:1/-1;text-align:center;color:#406961}.calc td:nth-child(n+2){font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:600;margin:8px 0}th:first-child{min-width:6em}footer p{font-size:14px}@media(max-width:560px){.wide,.flow{grid-column:1/-1}.node{font-size:14px}.formula{overflow-wrap:anywhere}}@media print{.scroll{overflow:visible}.scroll table{min-width:0}thead{display:table-header-group}}
+</style></head><body><main>
+<header><small>业务规则导读　／　原 Best Match 与商品排序优化方案 V1</small><h1>一件商品怎样进入列表，又为什么排在这里？</h1><p class="lead">买 Dofus 金币时，买家在同一服务器比较谁能按量、尽快交货。买 Fortnite 账号时，两个账号即使标价相同，被上游找回的风险也可能完全不同。新方案先判断这件货能否卖给当前买家，再按品类决定跟谁比、比什么。</p></header>
+<nav aria-label="章节"><a href="#map">全局流程</a><a href="#changes">新旧规则</a><a href="#gate">展示资格</a><a href="#service-score">服务分怎么算</a>
+<a href="#gold">金币报价</a><a href="#account">账号挂牌</a><a href="#other">服务与道具</a><a href="#position">页面位置</a><a href="#read">怎么看结果</a></nav>
+<h2 id="map">从卖家与商品，到买家看到的位置</h2>
+<div class="map" aria-label="商品排序流程"><div class="node"><b>卖家在这个品类的状态</b>档位、服务分、完成单数、保留位是否暂停、可用的单价上限。</div><div class="node"><b>这件商品与这次购买</b>游戏和规格、购买量、库存、报价、交付方式与负载。账号再看来源、质保和核验。</div><div class="flow">↓ 合并判断</div><div class="node wide"><b>① 资格过滤 · 得到可展示候选</b>逐项检查能否卖、是否有货、能否接单。命中任一隐藏条件就退出。</div><div class="flow">↓ 按品类走不同路径</div><div class="node"><b>②③ 金币 · 同一标品比报价</b>在同游戏、同规格内，用合格报价算价格项，再结合实际交付速度、服务分和档位算分。</div><div class="node"><b>②③ 账号 · 先按来源分组</b>先确定哪组在前；组内再按服务、核验、交付与可用的估值算分。</div><div class="flow">↓ 得到自然顺序</div><div class="node wide"><b>④ 位置调整 · 得到最终列表</b>符合条件时给新手保留曝光，账号还要分散同一卖家的挂牌。金币购买卡另选默认卖家。</div></div>
+<p>卖家<strong>档位</strong>直接决定资格和排序系数；<strong>段位</strong>影响卖家可用额度，可能间接决定账号能否入围。<strong>来源等级</strong>描述的是单个账号，同一个卖家的两条挂牌可以分到不同组。</p>
+<h2 id="changes">原规则解决了什么，新方案改在哪里？</h2>
+<div class="scroll"><table><thead><tr><th scope="col">业务问题</th><th scope="col">原 Best Match 的做法</th><th scope="col">优化方案 V1 的处理</th></tr></thead><tbody>
+<tr><td>金币最低价卖家现在能发货吗？</td><td>金币按价格从低到高排列。8 个业务另设 Lv.0–5 接单等级，达到上限才隐藏；其他金币业务主要比价格。</td><td>先查库存、负载与档位，再用同规格报价、实际交付速度和服务分竞争。最低价只拿满价格项。</td></tr>
+<tr><td>账号数据真实吗？卖出后谁可能找回？</td><td>账号和物品从 24 个候选因子选取权重，通用与业务专配共 14 套。真实性等加分项可能被其他项抵消，原权重表也不足以复算每项得分。</td><td>能否赔付、质保是否够先决定资格。账号来源决定分组；平台核验只在组内加分。</td></tr>
+<tr><td>为什么更新商品或积累很多订单会更靠前？</td><td>通用配置里更新时间、卖家等级各占 20%，部分游戏两项合计过半。</td><td>去掉编辑时间、等级分、浏览量等直接权重。确认在售时间用于识别失效挂牌和账号同分决胜。</td></tr>
+<tr><td>第一页和购买卡是谁决定的？</td><td>原问题分析记录，金币页对已加载的 20 条做本地排序，首屏另用后端推荐卖家，无法单凭权重表解释。</td><td>方案要求服务端按完整候选排序，并明定购买卡的候选条件。卖家能查看隐藏原因或各项得分。</td></tr>
+</tbody></table></div>
+<p>这里比较原 Best Match 与 11 月 11 日《商品排序规则优化方案》V1。11 月 29—30 日修订的是上游卖家规则，影响档位、权益和上线范围。下文单列两份规格对新手默认购买位的不同表述。</p>
+<h3>旧 Best Match 的积分能还原到哪一步？</h3>
+<p>旧文档能还原各因子的权重。下式每个名称都代表该因子的<b>得分</b>；例如“更新时间分”需要先把时间换算成分数。旧表没有给出完整的换算方法，只有权重时无法从挂牌原值精确复算旧名次。</p>
+<div class="formula"><b>旧通用配置</b>　积分＝10% × 价格分＋20% × 更新时间分＋10% × 质保分＋10% × 递送速度分＋20% × 卖家等级分＋30% × 好评率分。<br><b>旧 Fortnite 账号专配</b>　积分＝25% × 真实性分＋15% × 近 30 天浏览量分＋12% × 性价比分＋10% × 质保分＋10% × 卖家等级分＋10% × 卖家总服务分＋8% × 好评率分＋5% × 更新时间分＋5% × 历史销售分。</div>
+<p>旧 Dofus 金币走另一条路径。先按接单等级检查接单上限，可展示的报价按价格从低到高排列。</p>
+<h2 id="gate">第一关 · 哪些商品进不了列表？</h2>
+<p>下列门槛也适用于买家手动切换“价格最低”或“交付最快”。隐藏可能只影响一条挂牌、一个品类或一个卖家，具体要看命中哪条。</p>
+<div class="scroll"><table><thead><tr><th scope="col">检查对象</th><th scope="col">什么时候不展示</th><th scope="col">影响范围与恢复方式</th></tr></thead><tbody>
+<tr><td>卖家档位</td><td>该品类档位为限制或封禁。</td><td>该档位覆盖的商品退出；全店处罚覆盖所有品类。按卖家规则解除后重新判断。</td></tr>
+<tr><td>账号、服务的单价</td><td>挂牌价高于卖家的适用单价上限。</td><td>该条挂牌退出。降至上限内，或卖家取得更高适用额度后重判。</td></tr>
+<tr><td>多手账号的质保</td><td>质保少于 30 天。</td><td>该账号退出。补足 30 天可再参加。</td></tr>
+<tr><td>多手账号的夺回风险</td><td>按新版卖家规则，年内账号成交至少 10 单，且上游夺回率高于 8%。</td><td>卖家进入观察，其多手账号停售。解除停售后再按当时资格判断。单独 1 至 2 起在查投诉只冻结涉事资金，同时 3 起在查才触发观察。</td></tr>
+<tr><td>新增挂牌的保证金</td><td>账号或服务卖家应缴保证金提高后未补足，新增挂牌受限。</td><td>补缴后再审。若卖家已触发资金类限制档，另按第一行处理。</td></tr>
+<tr><td>当前购买量</td><td>可售库存小于买家本次选择的数量。</td><td>这一次购买看不到该报价。补货或买家减少数量后可重新入围。</td></tr>
+<tr><td>人工交付负载</td><td>待递送数、当日接单数达到适用上限，或超时未发单数达到暂停线。</td><td>暂停接新单。待递送、超时单消化后重新判断；当日额度按当日已接数判断。</td></tr>
+<tr><td>在售确认</td><td>挂牌超过 30 天未确认仍然在售。</td><td>该挂牌隐藏，卖家重新确认后恢复资格。</td></tr>
+</tbody></table></div>
+<h3>账号的两道门槛怎样算？</h3>
+<p><b>① 单价上限（USD）</b>　按新版卖家 06 §5 的权益方案，先确定卖家可使用的段位，再叠加这件账号的来源。优选、标准使用自身段位；观察按 Bronze；新手按 Bronze 并另受单笔 100 美元约束；限制、封禁直接退出展示。</p>
+<div class="formula">可扣资金＝保证金＋准备金余额<br>专业卖家账号基础上限＝min（有效段位封顶，max（100，有效段位倍数 × 可扣资金））<br>可溯源多手上限＝基础上限；无溯源多手上限＝min（基础上限，300）；一手托管按方案为基础上限 × 2（第二期）。</div>
+<div class="scroll"><table><thead><tr><th>有效权益段位</th><th>Bronze</th><th>Silver</th><th>Gold</th><th>Platinum</th><th>Diamond</th><th>Legend</th></tr></thead><tbody><tr><th scope="row">可扣资金倍数</th><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>5</td></tr><tr><th scope="row">封顶（USD）</th><td>500</td><td>500</td><td>1,000</td><td>2,000</td><td>3,000</td><td>5,000</td></tr></tbody></table></div>
+<p>例如标准档、Gold 段位，可扣资金 200 美元，基础上限为 600 美元。同一卖家挂一件 350 美元的账号，可溯源时通过价格检查，无溯源时因超过 300 美元退出。挂牌价刚好等于适用上限可通过。11 月 30 日索引仍将资金与额度权益的迁移列为待确认；11 月 17 日试算使用的是旧版档位上限。</p>
+<p><b>② 上游夺回率</b>　按新版卖家 07 §3.5、§4.1，取同一卖家近 365 天数据。记 A 为账号成交数，U 为确认“上游夺回、已赔付”的事件次数。</p>
+<div class="formula">修正上游夺回率＝（U＋20 × 2%）÷（A＋20）<br>多手账号停售触发条件＝A ≥ 10 且修正上游夺回率 &gt; 8%。</div>
+<p>例如 A＝20、U＝3，修正率为 3.4 ÷ 40＝8.5%，触发观察和多手账号停售。恰好 8% 不触发这条停售线。“本人夺回”和“上游夺回未赔付”另走封禁判断。</p>
+<h2 id="service-score">从订单到服务分 · 四类商品共用的输入</h2>
+<p>取同一卖家、同一品类、付款日在完整近 90 天内的已结案订单，按规则剔除已确认刷单，剩余单量记为 N。限制期满后的重置日会改变部分判档指标的起点，排序服务分仍使用完整近 90 天。以下 clip(x)＝min(1, max(0, x))，表示将结果限制在 0 至 1。</p>
+<div class="formula"><b>第一步　用 20 单的品类参考值平滑三项比率</b><br>O＝（准时单数＋20 × 品类参考准时率）÷（N＋20）<br>R＝（卖家责任最终退款单数＋20 × 品类参考责任退款率）÷（N＋20）<br>B＝（人工差评单数＋20 × 品类参考人工差评率）÷（N＋20）</div>
+<p>三项的分母都用订单数 N。人工差评率也以订单为分母；自动评价不计入差评笔数。规则取本品类全体卖家的参考比率，11 月 17 日试算将参考范围限定为入选卖家。</p>
+<div class="formula"><b>第二步　将比率换算成表现分</b><br>准时项＝clip［（O − 80%）÷（99% − 80%）］<br>退款项＝clip［（10% − R）÷（10% − 1%）］<br>差评项＝clip［（5% − B）÷ 5%］<br><b>服务分＝100 ×（0.40 × 准时项＋0.40 × 退款项＋0.20 × 差评项）</b></div>
+<p><b>算例</b>　80 单中有 77 单准时、2 单卖家责任最终退款、1 单人工差评。假设品类参考率依次为 95%、5%、5%，平滑后 O＝96%、R＝3%、B＝2%。服务分＝100 ×［0.40 × (16/19)＋0.40 × (7/9)＋0.20 × (3/5)］≈ <b>76.8 分</b>。代入金币公式时用 0.768，服务分这一项在乘档位系数前贡献 0.15 × 0.768＝<b>0.1152</b>。</p>
+<p><small>比率与窗口见新版卖家 07 §3、§5；服务分的换算区间和权重见卖家 03 §2，新版配套计算沿用这组参数。</small></p>
+<h2 id="gold">Dofus 金币 · 同一个标品下怎么算分？</h2>
+<p>买家选定游戏、服务器等规格和数量后，分别比较能交付同一种货的卖家。两个服务器的币即使都叫 Dofus 金币，也有不同的最低报价。例中买 100 个只用于判断库存是否够 100 个；库存 150 和 1,500 的卖家都过关，库存多少不直接加分。</p>
+<div class="formula"><b>标准品排序分＝档位系数 ×（0.60 × 价格项＋0.25 × 速度项＋0.15 × 服务分 ÷ 100）</b></div>
+<div class="scroll"><table><thead><tr><th scope="col">输入</th><th scope="col">怎样换算</th></tr></thead><tbody>
+<tr><td>档位系数</td><td>优选 1.00，标准 0.90，新手 0.80（该品类完成未满 3 单时为 0.60），观察 0.70。限制与封禁在资格关退出。系数乘整个加权结果。</td></tr>
+<tr><td>价格项</td><td>同一标品合格报价中的最低到手单价 ÷ 自己的到手单价。到手价按规则包含买家支付的费用。最低价得 1，贵一倍得 0.5。</td></tr>
+<tr><td>速度项</td><td>（P90 − 卖家交付时长中位数）÷（P90 − P10），小于 0 取 0，大于 1 取 1。P10、P90 分别是本游戏近 90 天订单从快到慢第 10、90 百分位的时长。</td></tr>
+<tr><td>速度样本和在线</td><td>游戏近 90 天不足 50 单时，用全站该品类的 P10、P90。卖家在本游戏不足 5 单时，用该卖家本品类的中位时长，速度项最高 0.5。人工离线记 0，自动发货按实际时长算。</td></tr>
+<tr><td>服务分</td><td>卖家在该品类近 90 天履约表现的 0–100 分，综合准时率、卖家责任退款率、人工差评率，并对小样本作修正。公式里 80 分代入 0.80。</td></tr>
+</tbody></table></div>
+<div class="note"><b>11 月 17 日试算如何处理边界</b>　该批用同标品 SKU 挂牌单价近似规则的到手单价。速度基准取入选卖家的 Dofus 有效耗时，得到 P10＝2 分钟、P90＝15 分钟。同一游戏内各标品共用速度基准，最低价仍逐标品算。缺有效耗时或基准，速度项记 0；P10＝P90 时，卖家中位时长比该值短、相同、长，分别记 1、0.5、0，再应用小样本封顶和人工离线规则。这里的 2 和 15 是该批数据算出的结果。</div>
+<h3>人工交付能接几单？</h3>
+<div class="scroll"><table><thead><tr><th scope="col">档位</th><th scope="col">同时待递送上限</th><th scope="col">每日接单上限</th><th scope="col">超时未发暂停线</th></tr></thead><tbody>
+<tr><td>新手</td><td>2 单</td><td>5 单</td><td>1 单</td></tr>
+<tr><td>观察</td><td>3 单</td><td>不设</td><td>1 单</td></tr>
+<tr><td>标准</td><td>5 单与近 30 天单日准时完成数峰值，取较大者</td><td>不设</td><td>2 单</td></tr>
+<tr><td>优选</td><td>不设</td><td>不设</td><td>2 单</td></tr>
+</tbody></table></div>
+<p>例如标准卖家近 30 天最高有一天准时完成 8 单，其同时待递送上限就是 8 单。即使眼下只待递送 4 单，只要其中 2 单已超时未发，仍会暂停接单。自动发货免人工产能检查，库存和其他展示资格照常检查。</p>
+<div class="formula"><b>人工报价的接单判断</b>　库存 ≥ 本次购买量，且待递送数 &lt; 同时上限，且今日已接数 &lt; 每日上限，且超时未发数 &lt; 暂停线。表中“不设”的上限跳过该项判断。通过这些条件后仍须满足卖家档位等通用门槛。</div>
+<h3>算一遍：第一名和默认购买卖家可以是两个人</h3>
+<p>以下为教学示例。买家要 100 个，同标品三家报价。设 P10＝5 分钟、P90＝25 分钟，两家合格卖家的速度样本充足。</p>
+<div class="scroll"><table><thead><tr><th scope="col">报价与状态</th><th scope="col">资格和分项</th><th scope="col">结果</th></tr></thead><tbody>
+<tr><td>甲 · 单价 10，优选，人工离线，服务 90 分</td><td>库存够。价格项 1；人工离线，速度项 0。</td><td>1.00 ×（0.60 × 1＋0＋0.15 × 0.90）＝<b>0.7350</b>。自然排名第 1。</td></tr>
+<tr><td>乙 · 单价 12，标准，人工在线，服务 80 分</td><td>库存够。价格项 10/12；中位时长 10 分钟，速度项 (25−10)/(25−5)＝0.75。</td><td>0.90 ×（0.60 × 10/12＋0.25 × 0.75＋0.15 × 0.80）≈ <b>0.7268</b>。自然排名第 2，获得默认购买位。</td></tr>
+<tr><td>丙 · 单价 8，库存 60 个</td><td>库存不足 100 个，资格过滤时退出。</td><td>没有排名；它的 8 不会成为甲、乙计算价格项的分母或最低价基准。</td></tr>
+</tbody></table></div>
+<h2 id="account">Fortnite 账号 · 为什么高分账号反而在后面？</h2>
+<p>先对每一条账号挂牌查库存、单价上限、质保、在售确认及卖家资格。合格后，按<strong>来源优先 → 组内分从高到低 → 同分时最近确认在售者优先</strong>排列。搜索词与筛选条件先限定候选，关键词匹配程度不额外加分。</p>
+<div class="scroll"><table><thead><tr><th scope="col">来源顺序</th><th scope="col">平台核实的依据</th><th scope="col">对排序与范围的影响</th></tr></thead><tbody>
+<tr><td>① 一手托管</td><td>核验原主身份，平台掌握根凭据及注册邮箱。</td><td>完整设计中排第一。新版将个人原主寄售与一手托管划入第二期。</td></tr>
+<tr><td>② 可溯源多手</td><td>非原主出售；交出原始注册邮箱的完整控制权，并提供上一手交易或交接记录。</td><td>整组排在无溯源多手之前。新版专业卖家的适用基础额度由段位权益决定。</td></tr>
+<tr><td>③ 无溯源多手</td><td>无法满足上述溯源条件。仅有寄售或自动交付标记不足以证明原主身份。</td><td>适用单价上限取基础额度与 300 美元的较低值。若当批挂牌全属此组，组内分和页面位置规则仍然生效。</td></tr>
+</tbody></table></div>
+<div class="formula"><b>估值启用后</b>　组内分＝档位系数 ×（0.40 × 服务分/100＋0.30 × 核验分＋0.15 × 交付项＋0.15 × 价格项）<br><b>估值启用前</b>　组内分＝档位系数 ×（0.55 × 服务分/100＋0.30 × 核验分＋0.15 × 交付项）</div>
+<div class="scroll"><table><thead><tr><th scope="col">分项</th><th scope="col">规则</th></tr></thead><tbody>
+<tr><td>核验分</td><td>平台系统快照抓取账号属性，加 0.7；系统登录验证手机、两步验证、第三方登录绑定均已解除，再加 0.3。两项可分别取分。</td></tr>
+<tr><td>交付项</td><td>自动交付取 1。人工取 1 − 该卖家账号订单交付时长中位数（小时）/24，截在 0 至 1 之间。人工中位 12 小时得 0.5。</td></tr>
+<tr><td>价格项</td><td>估值启用后，有快照和有效建议价才可算（1.3 − 挂牌价/建议价）/0.6，截在 0 至 1 之间。挂牌价为建议价的 70%、100%、130% 时，分别得 1、0.5、0。无快照这项为 0。估值能力整体尚未启用时，全体挂牌均用上面的过渡公式。</td></tr>
+<tr><td>服务分与系数</td><td>专业卖家用账号品类的服务分和档位系数。第二期个人原主寄售按完整方案取账号品类服务分中位数，系数取 0.90。</td></tr>
+</tbody></table></div>
+<div class="formula"><b>账号分项代入式</b><br>核验分＝0.70 × 有平台快照＋0.30 × 全部绑定已验证解除（每项满足取 1，否则取 0）<br>交付项＝自动取 1；人工取 clip（1 − 账号交付耗时中位数〔小时〕÷ 24）<br>价格项＝clip［（1.30 − 挂牌价 ÷ 建议价）÷ 0.60］，仅在估值已启用、有快照且建议价有效时计算。</div>
+<p>例如建议价 200 美元、挂牌价 230 美元，符合价格项条件时，价格项＝(1.30 − 230/200)/0.60＝0.25，对组内加权和贡献 0.0375；若估值功能整体未启用，则直接采用服务分占 55% 的过渡公式。</p>
+<h3>算一遍：先分组会怎样改变顺序？</h3>
+<p>教学示例，假定甲乙库存、质保、单价和卖家资格均合格，估值功能尚未启用，两条挂牌都自动交付。</p>
+<div class="scroll"><table><thead><tr><th scope="col">挂牌</th><th scope="col">计算</th><th scope="col">展示结果</th></tr></thead><tbody>
+<tr><td>甲 · 可溯源，标准档，服务 80 分，有快照</td><td>0.90 ×（0.55 × 0.80＋0.30 × 0.70＋0.15）＝<b>0.720</b></td><td>先展示甲。甲属于可溯源组。</td></tr>
+<tr><td>乙 · 无溯源，优选档，服务 90 分，两项核验均满足</td><td>1.00 ×（0.55 × 0.90＋0.30 × 1＋0.15）＝<b>0.945</b></td><td>乙在无溯源组内有优势，仍排在甲所在的组之后。</td></tr>
+<tr><td>丙 · 无溯源，标价 350 美元</td><td>即使卖家基础额度高于 350 美元，无溯源挂牌仍受 300 美元封顶。</td><td>在资格关退出，没有组内分或展示位置。</td></tr>
+</tbody></table></div>
+<h2 id="other">服务与道具 · 该套用哪一条公式？</h2>
+<div class="scroll"><table><thead><tr><th scope="col">买家在比较什么</th><th scope="col">采用的规则</th><th scope="col">为什么这样比</th></tr></thead><tbody>
+<tr><td>礼品卡、同规格道具</td><td>走金币标准品公式，价格 60%、速度 25%、服务 15%，再乘档位系数。</td><td>面额、物品和规格相同，价格有可比性。</td></tr>
+<tr><td>代练、陪练、带打</td><td>同游戏、同段位区间或同一副本内，档位系数 ×（40% × 服务分/100＋35% × 价格项＋25% × 速度项）。</td><td>服务质量取决于卖家。速度看下单到完成的总时长，基准取同规格订单；人工接单同样受产能限制。</td></tr>
+<tr><td>每件属性不同的道具</td><td>借用账号组内公式，服务 55%、核验 30%、交付 15%，再乘档位系数。</td><td>属性各异，不能直接比单价；道具无需按账号来源分组。</td></tr>
+</tbody></table></div>
+<div class="formula"><b>同规格服务</b>　排序分＝档位系数 ×［0.40 × 服务分/100＋0.35 ×（同规格最低合格到手价/自己的到手价）＋0.25 × clip（(同规格 P90 − 卖家服务耗时中位数)/(同规格 P90 − 同规格 P10)）］。此式适用于 P90 &gt; P10；耗时从下单计到服务完成。<br><b>不可比道具</b>　排序分＝档位系数 ×（0.55 × 服务分/100＋0.30 × 核验分＋0.15 × 交付项）。商品规格 §5.2 沿用账号组内公式；各类道具的具体核验证据在该节没有逐类定义。</div>
+<h2 id="position">最后排位置 · 自然名次、保留位、默认购买位</h2>
+<div class="scroll"><table><thead><tr><th scope="col">页面上看到什么</th><th scope="col">规则如何决定</th><th scope="col">买家看到的结果</th></tr></thead><tbody>
+<tr><td>自然列表</td><td>合格报价按本品类规则排；账号先按来源再按组内分。</td><td>买家可以手动选列表中的其他合格卖家。</td></tr>
+<tr><td>新手保留位</td><td>同一商品优选＋标准卖家少于 8 个时，每页第 4、9 位可给新手；账号按该游戏账号品类计数，并计入寄售卖家。完成单数少者优先，未满 3 单只可占第 9 位。</td><td>只向前提位；账号不得跨来源组。保留位暂停后，只要仍具展示资格，新手仍可按自然分出现。</td></tr>
+<tr><td>账号每页同卖家上限</td><td>每页 20 条，原则上同一卖家最多 4 条，多余顺延。有空位且没有其他卖家可补时可放宽。</td><td>大库存卖家即使组内分靠前，也可能有挂牌被排到下一页。顺延与隐藏是两种结果。</td></tr>
+<tr><td>金币默认购买位</td><td>在通过资格、库存足够的优选和标准卖家中，只考虑在线或自动发货的报价，取排序分最高者。</td><td>购买卡预选该卖家，买家手选优先。人工离线者即使自然名次第一，也不满足这条预选条件。</td></tr>
+</tbody></table></div>
+<div class="note"><b>仅剩新手时，两份规格需要统一。</b> 商品排序 V1 §3.3 写明，找不到合格的优选或标准卖家时，回退到最高分新手，标记“新卖家”；再无候选则显示无报价。新版卖家 07 的权益表明确写新手不可占默认购买位。如果买家只看到一家合格新手，两份文件对“购买卡是否预选他”会得出不同答案；新手仍可参加列表展示。</div>
+<h2 id="read">看到一个结果，怎样找到具体原因？</h2>
+<div class="scroll"><table><thead><tr><th scope="col">页面现象</th><th scope="col">先看哪一步</th></tr></thead><tbody>
+<tr><td>商品完全找不到</td><td>检查当前购买数量或搜索条件，再逐条检查资格门槛。金币库存不足、账号质保不足、卖家限制、人工过载都可能让挂牌退出。</td></tr>
+<tr><td>商品能看到，但比另一条靠后</td><td>金币先确认在同一标品比较，再拆价格、速度、服务分和档位。账号先比来源，只有同组才值得比数值。</td></tr>
+<tr><td>分数高，最终位置却靠后</td><td>检查新手保留位和账号每页同卖家上限。分数表达自然顺序，最终位置还承担卖家分散与新手曝光的要求。</td></tr>
+<tr><td>想判断新规则是否有效</td><td>按成交时展示位置比较前 3 位、第 4–10 位及其余订单的卖家责任退款率与实际交付时长；同时观察默认购买价相对最低在售价的溢价，以及首页能看到多少不同卖家。</td></tr>
+</tbody></table></div>
+<footer><p><b>规则依据</b>　《IGV C2C 商品 Best Match 排序规则（内部版）》及《01-Best Match排序规则问题分析》用于还原原规则。《02-商品排序规则优化方案-可执行规格V1》第 2–5 节定义资格与各品类公式，第 6–8 节说明展示及卖家联动，第 10–11 节说明分阶段启用与校准。新版卖家 00、05、06、07 用于核对上线范围、账号来源、额度和档位权益。</p><p>权重、系数、产能及分页阈值为方案初始值。标为算例的数值用于解释公式；标有 11 月 17 日试算的数值来自该批交付。</p></footer></main></body></html>
